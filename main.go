@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -64,35 +65,24 @@ func processModifiers(outputFileName string, contents []byte) {
 	// matches returns something like [[4 9]] so we can assume the last number is 3
 	// How do i get 4?
 	for index, match := range matches {
-		// fmt.Println(index)
-		// fmt.Println(match)
 		modifier := sentence[match[0]:match[1]]
-		// fmt.Println(modifier)
 		firstIndex := sentence[:match[0]]
 		trimmed := strings.TrimSpace(firstIndex)
-		// fmt.Println(trimmed)
 		sentenceArray := strings.Split(trimmed, " ")
-		// fmt.Println(sentenceArray)
 		lastWord := sentenceArray[len(sentenceArray)-1]
-		// lastWord := sentenceArray[len(sentenceArray) - 1]
-		// fmt.Println(lastWord)
+
 		// position of last word in sentence.
 		lastWordLen := len(lastWord)
-		// lenSentence := len(sentence)
-		// fmt.Printf("the length of last word is %s and length of sentence is %s", lastWordLen, lenSentence)
-		// so the position of the index is match[0] + len(lastWord)
 		lastWordFirstIndex := match[0] - lastWordLen - 1 //-1 for the unaccounted space.
-		// lastWordLastIndex := match[0]
-		// fmt.Println(lastWordFirstIndex)
-		// fmt.Printf("HERE: %s \n", sentence[lastWordFirstIndex:lastWordLastIndex])
 
 		// apply modifiers
 		modifiedWord := applyModifiers(modifier, lastWord)
-		// fmt.Println(modifiedWord)
 
-		// add modifiedWord instead of the one we have
 		// strings in Go are immutable apparently. so we need to reconstruct it.
-		// sentence[lastWordFirstIndex:lastWordLastIndex] = modifiedWord
+		// sentence[lastWordFirstIndex:lastWordLastIndex] = modifiedWord wont work sadly
+		// we are reconstructing it based on the matches locations so we know where modifiedWord is
+		//and where the () are so we need to use the index
+
 		var firstSentenceOnly string
 		if index == 0 {
 			firstSentenceOnly = sentence[:lastWordFirstIndex] + modifiedWord
@@ -117,12 +107,23 @@ func processModifiers(outputFileName string, contents []byte) {
 
 	// output into file
 	outputFile(outputFileName, modifiedSentence)
-
-	// fmt.Println(strings.TrimSpace(strings.Join(modifiedSentencesArray, "")))
 }
 
 func applyModifiers(modifier string, word string) string {
 	switch modifier {
+	case "(hex)":
+		hex, err := strconv.ParseInt(word, 16, 64)
+		if err != nil {
+			fmt.Println(err)
+		}
+		fmt.Println(hex)
+		return strconv.FormatInt(hex, 10)
+	case "(bin)":
+		num, err := strconv.ParseInt(word, 2, 64)
+		if err != nil {
+			fmt.Println(err)
+		}
+		return strconv.FormatInt(num, 10)
 	case "(up)":
 		return strings.ToUpper(word)
 	case "(low)":
