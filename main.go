@@ -124,6 +124,8 @@ func applyModifiers(modifier string, word string) string {
 			fmt.Println(err)
 		}
 		return strconv.FormatInt(num, 10)
+	case "(cap)":
+		return strings.ToTitle(word)
 	case "(up)":
 		return strings.ToUpper(word)
 	case "(low)":
