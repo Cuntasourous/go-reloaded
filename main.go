@@ -46,14 +46,37 @@ func readArgs() {
 	processModifiers(outputFileName, contents)
 }
 
+func fixSpacing(contents []byte) string {
+	sentence := strings.TrimSpace(string(contents))
+	re := regexp.MustCompile(`\(`)
+	matches := re.FindAllStringIndex(sentence, -1)
+	fmt.Println(matches)
+
+	var result string
+	last := 0 //remembers where we left off in a sentence
+
+	for _, match := range matches {
+		pos := match[0]
+		result += sentence[last:pos]
+		fmt.Println(pos)
+		fmt.Println(result)
+		if pos > 0 && sentence[pos-1] != ' ' {
+			result += " "
+		}
+		last = pos
+		fmt.Println(last)
+	}
+	fmt.Println(result)
+	return result
+}
+
 func processModifiers(outputFileName string, contents []byte) {
 	// seperate content to words
 	// find brackets
 	// identify position in sentence(aka the array so if its position is 1 then the word to edit is 0)
 	// identify what is written between those brackets
 	// find out the word before the bracket
-	sentence := string(contents)
-
+	sentence := fixSpacing(contents)
 	// find paranthesis
 	re := regexp.MustCompile(`\([^)]*\)`)
 	matches := re.FindAllStringIndex(sentence, -1)
@@ -116,7 +139,7 @@ func applyModifiers(modifier string, word string) string {
 		if err != nil {
 			fmt.Println(err)
 		}
-		fmt.Println(hex)
+		// fmt.Println(hex)
 		return strconv.FormatInt(hex, 10)
 	case "(bin)":
 		num, err := strconv.ParseInt(word, 2, 64)
