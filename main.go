@@ -15,14 +15,20 @@ func readFile(filePath string) []byte {
 		fmt.Println(err)
 	}
 
-	fmt.Println(string(contents))
+	// fmt.Println(string(contents))
 	return contents
 }
 
-func outputFile(filePath string, contents []byte) {
-	output := os.WriteFile(filePath, contents, 0644)
+func outputFile(filePath string, contents string) {
+	os.WriteFile(filePath, []byte(contents), 0644)
 	readFile(filePath)
-	fmt.Println(output)
+	// fmt.Println(output)
+	// check if it worked
+	Newcontents := readFile(filePath)
+	if len(Newcontents) == len([]byte(contents)) {
+		fmt.Println("File output successful!")
+		return
+	}
 }
 
 func readArgs() {
@@ -50,7 +56,7 @@ func processModifiers(outputFileName string, contents []byte) {
 	// find paranthesis
 	re := regexp.MustCompile(`\([^)]*\)`)
 	matches := re.FindAllStringIndex(sentence, -1)
-	fmt.Println(matches)
+	// fmt.Println(matches)
 
 	var modifiedSentencesArray []string
 
@@ -58,8 +64,8 @@ func processModifiers(outputFileName string, contents []byte) {
 	// matches returns something like [[4 9]] so we can assume the last number is 3
 	// How do i get 4?
 	for index, match := range matches {
-		fmt.Println(index)
-		fmt.Println(match)
+		// fmt.Println(index)
+		// fmt.Println(match)
 		modifier := sentence[match[0]:match[1]]
 		// fmt.Println(modifier)
 		firstIndex := sentence[:match[0]]
@@ -76,9 +82,9 @@ func processModifiers(outputFileName string, contents []byte) {
 		// fmt.Printf("the length of last word is %s and length of sentence is %s", lastWordLen, lenSentence)
 		// so the position of the index is match[0] + len(lastWord)
 		lastWordFirstIndex := match[0] - lastWordLen - 1 //-1 for the unaccounted space.
-		lastWordLastIndex := match[0]
+		// lastWordLastIndex := match[0]
 		// fmt.Println(lastWordFirstIndex)
-		fmt.Printf("HERE: %s \n", sentence[lastWordFirstIndex:lastWordLastIndex])
+		// fmt.Printf("HERE: %s \n", sentence[lastWordFirstIndex:lastWordLastIndex])
 
 		// apply modifiers
 		modifiedWord := applyModifiers(modifier, lastWord)
@@ -97,32 +103,9 @@ func processModifiers(outputFileName string, contents []byte) {
 			modifiedSentence = sentence[matches[index-1][1]:lastWordFirstIndex] + modifiedWord
 		}
 
-		// newSentence := sentence[:lastWordFirstIndex] + modifiedWord + sentence[lastWordLastIndex:len(sentence)-1]
-		// var modifiedSentence string
-		// if index == 0 {
-		// 	modifiedSentence = sentence[:lastWordFirstIndex] + modifiedWord + sentence[:matches[index][0]]
-		// 	// modifiedSentence = sentence[matches[index-1][1]:lastWordFirstIndex] + modifiedWord + sentence[:matches[index][0]]
-		// } else {
-		// 	modifiedSentence = sentence[matches[index-1][1]:lastWordFirstIndex] + modifiedWord + sentence[:matches[index][0]]
-		// 	// modifiedSentence = sentence[:lastWordFirstIndex] + modifiedWord + sentence[:matches[index][0]]
-		// }
-		// fmt.Printf("FIRST SENTENCE:%s \n\n\n", firstSentenceOnly)
-		// fmt.Printf("MODIFIED SENTENCE:%s \n\n\n", modifiedSentence)
-		// fmt.Printf("LAST SENTENCE:%s \n\n\n", lastTrailingSentence)
+		// append sentences to ModifiedSentenceArray
 		modifiedSentencesArray = append(modifiedSentencesArray, firstSentenceOnly)
 		modifiedSentencesArray = append(modifiedSentencesArray, modifiedSentence)
-
-		// replace the last word
-		// sentenceArray[len(sentenceArray)-1] = modifiedWord
-		// finalSentence := string(strings.Join(sentenceArray, " "))
-		// fmt.Printf("final %s \n", finalSentence)
-		// stitch the sentence back together with the word replaced
-		//
-
-		//ok so this gives us the placement of the caps now we need to seperate the sentence based on ()
-		// I am a teacher (cap)
-		//and I teach abc (lowercase)
-		//is a demon
 	}
 
 	// last trailing sentence
@@ -130,27 +113,12 @@ func processModifiers(outputFileName string, contents []byte) {
 	lastMatchIndex := matches[(len(matches) - 1)][1]
 	lastTrailingSentence = sentence[lastMatchIndex:]
 	modifiedSentencesArray = append(modifiedSentencesArray, lastTrailingSentence)
+	modifiedSentence := strings.TrimSpace(strings.Join(modifiedSentencesArray, ""))
 
-	fmt.Println(strings.TrimSpace(strings.Join(modifiedSentencesArray, "")))
+	// output into file
+	outputFile(outputFileName, modifiedSentence)
 
-	// startingPoint := matches[0][0]
-	// endingPoint := matches[0][1]
-
-	// firstPart := sentence[0:startingPoint]
-
-	// we wanna seperate sentences by brackets actually.
-
-	// firstPart := sentence[0:3]
-	// // fetch the last word
-	// word :=
-	// fmt.Println(word)
-
-	// sentenceArray := strings.Split(string(contents), " ")
-	// for _, word := range sentenceArray {
-	// 	fmt.Println(word)
-	// }
-
-	// outputFile(outputFileName, contents)
+	// fmt.Println(strings.TrimSpace(strings.Join(modifiedSentencesArray, "")))
 }
 
 func applyModifiers(modifier string, word string) string {
